@@ -40,8 +40,25 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: 4. Siapkan Android SDK
-        uses: android-actions/setup-android@v3
+      - name: 4. Pakai Android SDK bawaan komputer GitHub
+        run: |
+          echo "ANDROID_HOME = $ANDROID_HOME"
+          echo "ANDROID_SDK_ROOT = $ANDROID_SDK_ROOT"
+          SDK="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          if [ -z "$SDK" ] || [ ! -d "$SDK" ]; then
+            echo "Android SDK tidak ditemukan di komputer ini."
+            exit 1
+          fi
+          echo "--- platform yang tersedia ---"
+          ls "$SDK/platforms" || true
+          echo "--- build-tools yang tersedia ---"
+          ls "$SDK/build-tools" || true
+          if [ -x "$SDK/cmdline-tools/latest/bin/sdkmanager" ]; then
+            yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
+          fi
+          echo "sdk.dir=$SDK" > "$PROJECT_DIR/local.properties"
+          echo "--- local.properties ---"
+          cat "$PROJECT_DIR/local.properties"
 
       - name: 5. Siapkan Gradle
         uses: gradle/actions/setup-gradle@v4
